@@ -12,6 +12,7 @@ const axios = require("axios");
 
 async function axiosMain() {
     let todo = await axios.get("https://dummyjson.com/todos");
+    //automatic in json without passing like json
     console.log(todo.data.todos[0]);
 }
 // main();
