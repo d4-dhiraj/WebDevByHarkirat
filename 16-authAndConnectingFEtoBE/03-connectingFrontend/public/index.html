@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth Web</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.7/axios.min.js"></script>
+    <script>
+        async function signup() {
+            const username = document.getElementById("signup-username").value;
+            const password = document.getElementById("signup-password").value;
+            let signUpRes = await axios.post("http://localhost:3000/signup", {
+                username: username,
+                password: password
+            });
+            alert("You are SignedIn");
+        }
+        async function login() {
+            const username = document.getElementById("signin-username").value;
+            const password = document.getElementById("signin-password").value;
+            let signInRes = await axios.post("http://localhost:3000/login", {
+                username: username,
+                password: password
+            });
+
+            localStorage.setItem("token", signInRes.data.token);
+
+            alert("You are Logged In");
+            getUserinfo();
+        }
+        async function getUserinfo() {
+            const info = await axios.get("http://localhost:3000/me", {
+                headers: {
+                    token: localStorage.getItem("token"),
+                }
+            });
+            document.getElementById("information").innerText = `Username: ${info.data.username} and Password: ${info.data.password}`;
+        }
+
+        async function logout() {
+            localStorage.removeItem("token");
+        }
+
+        getUserinfo();
+    </script>
+</head>
+
+<body>
+    <div>
+        <span>SignUp</span>
+        <input type="text" name="username" id="signup-username" placeholder="Username">
+        <input type="password" name="password" id="signup-password" placeholder="Password" />
+        <button onclick="signup()">Submit</button>
+    </div>
+
+    <div>
+        <span>Signin</span>
+        <input type="text" name="username" id="signin-username" placeholder="Username" />
+        <input type="password" name="password" id="signin-password" placeholder="Password" />
+        <button onclick="login()">Submit</button>
+    </div>
+    <div>
+        <span>User Information:</span>
+        <div id="information"></div>
+    </div>
+    <div>
+        <button onclick="logout()">Logout</button>
+    </div>
+    </div>
+
+
+    <script>
+
+    </script>
+
+</body>
+
+</html>
