@@ -20,8 +20,15 @@ app.use("/admin", adminRouter);
 
 
 async function main() {
+    if (!process.env.DB_URL) {
+        throw new Error("DB_URL is missing in .env");
+    }
     await mongoose.connect(process.env.DB_URL);
-    app.listen(3000);
-    console.log("Listening on port 3000");
+    app.listen(3000, () => {
+        console.log("Listening on port 3000");
+    });
 }
-main();
+main().catch((err) => {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+});

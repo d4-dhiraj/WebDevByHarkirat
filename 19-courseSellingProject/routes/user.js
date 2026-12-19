@@ -1,7 +1,7 @@
 const {Router} = require("express");
 const userRouter = Router();
 const bcrypt = require("bcrypt");
-const { UserModel } = require("../../18-passwordsAndZod/db");
+const { userModel } = require("../db");
 const {z} = require("zod");
 const jwt = require("jsonwebtoken");
 const {userAuth} = require("../middlewares/auth");
@@ -12,29 +12,32 @@ userRouter.post("/signup", async (req, res)=>{
         username: z.string().min(5).max(10),
         email: z.string().email(),
         password: z.string().min(8),
+        firstName: z.string(),
+        lastName: z.string(),
     })
 
     const parseDataWithSuccess = requiredBody.safeParse(req.body);
     if(!parseDataWithSuccess.success){
-        return res.json({
+        return res.status(400).json({
             message:"Invalid Formet Of Data.",
         })
     }
-    const email = req.body.email, username = req.body.username, password = req.body.password;
+    const { email, username, password } = parseDataWithSuccess.data;
     try{
         const hashPassword = await bcrypt.hash(password, 5)
-    await UserModel.create({
+    await userModel.create({
         email: email,
         username: username,
         password: hashPassword
     })
-    return res.json({
+    return res.status(201).json({
         message:"You are signed up."
     })
     }catch(e){
-        return res.json({
+        console.error("Signup error:", e);
+        return res.status(403).json({
             message:"Error",
-            error: e,
+            error: e.message,
         })
     }
     
@@ -55,7 +58,7 @@ userRouter.post("/login", async (req,res)=>{
     }
     const email = req.body.email, password = req.body.password;
     try{
-        const user = await UserModel.findOne({
+        const user = await userModel.findOne({
         email
     })
     if(!user){
@@ -101,7 +104,7 @@ userRouter.get("/course",userAuth, async(req, res) =>{
         }
 
         return res.json({
-            courses: user.course ?? [],
+            courses: user.courses,
         });
     } catch (e) {
         console.error(e);
